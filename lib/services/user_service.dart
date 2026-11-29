@@ -60,4 +60,17 @@ class UserService {
 
     return batch.commit();
   }
+  Future<void> updateProfile({
+    required String uid,
+    required String prenom,
+    required String nom,
+  }) {
+    return _db
+        .collection(AppConfig.usersCollection)
+        .doc(uid)
+        .update({
+      'prenom': prenom.trim(),
+      'nom': nom.trim(),
+    });
+  }
 }

@@ -1,21 +1,132 @@
+
 import 'package:flutter/material.dart';
 
 import '../../config/app_config.dart';
 import '../../models/user_profile.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
+import 'consulter_mes_seances_screen.dart';
+import 'mes_adherents_screen.dart';
+import 'mon_profil_coach_screen.dart';
+import 'gerer_programmes_screen.dart';
 
-/// Dashboard du COACH (page d'accueil simple, à compléter ensuite).
+// Dashboard du COACH
 class CoachHomeScreen extends StatelessWidget {
   const CoachHomeScreen({super.key, required this.profile});
 
-  // Le profil vient de Firestore (donné par AuthGate)
   final UserProfile? profile;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      // Même barre verte que l'espace admin
+      // Menu latéral
+      drawer: Drawer(
+        child: Column(
+          children: [
+            UserAccountsDrawerHeader(
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+              ),
+              accountName: Text(
+                'Coach ${profile?.prenom ?? ''}',
+                style: const TextStyle(
+                  color: AppColors.primaryDark,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              accountEmail: const Text(
+                'Espace Coach',
+                style: TextStyle(color: AppColors.primaryDark),
+              ),
+              currentAccountPicture: const CircleAvatar(
+                backgroundColor: Colors.white,
+                child: Icon(
+                  AppConfig.logoIcon,
+                  color: AppColors.primaryDark,
+                  size: 30,
+                ),
+              ),
+            ),
+
+            // Accueil
+            ListTile(
+              leading: const Icon(Icons.home_outlined),
+              title: const Text('Accueil'),
+              onTap: () {
+                Navigator.pop(context);
+              },
+            ),
+
+            // Mes séances
+            ListTile(
+              leading: const Icon(Icons.event_note_outlined),
+              title: const Text('Mes séances'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                    const ConsulterMesSeancesScreen(),
+                  ),
+                );
+              },
+            ),
+
+            // Mes adhérents
+            ListTile(
+              leading: const Icon(Icons.people_outline),
+              title: const Text('Mes adhérents'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MesAdherentsScreen(),
+                  ),
+                );
+              },
+            ),
+
+            // Mon profil
+            ListTile(
+              leading: const Icon(Icons.person_outline),
+              title: const Text('Mon profil'),
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MonProfilCoachScreen(),
+                  ),
+                );
+              },
+            ),
+
+            const Spacer(),
+            const Divider(),
+
+            // Déconnexion
+            ListTile(
+              leading: const Icon(
+                Icons.logout,
+                color: Colors.red,
+              ),
+              title: const Text(
+                'Déconnexion',
+                style: TextStyle(color: Colors.red),
+              ),
+              onTap: () {
+                Navigator.pop(context);
+                AuthService().signOut();
+              },
+            ),
+
+            const SizedBox(height: 15),
+          ],
+        ),
+      ),
+
       appBar: AppBar(
         title: const Text('Espace Coach'),
         backgroundColor: AppColors.primary,
@@ -28,7 +139,6 @@ class CoachHomeScreen extends StatelessWidget {
           color: AppColors.primaryDark,
         ),
         actions: [
-          // Bouton de déconnexion : AuthGate revient seul à la connexion
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Se déconnecter',
@@ -36,12 +146,13 @@ class CoachHomeScreen extends StatelessWidget {
           ),
         ],
       ),
+
+      // الصفحة الرئيسية
       body: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Carte de bienvenue
             Container(
               width: double.infinity,
               padding: const EdgeInsets.all(20),
@@ -52,50 +163,113 @@ class CoachHomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(AppConfig.logoIcon,
-                      size: 32, color: AppColors.primaryDark),
+                  const Icon(
+                    AppConfig.logoIcon,
+                    size: 32,
+                    color: AppColors.primaryDark,
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     'Bonjour Coach ${profile?.prenom ?? ''} !',
                     style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primaryDark),
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryDark,
+                    ),
                   ),
                   const Text(
                     'Bienvenue dans votre espace coach.',
                     style: TextStyle(
-                        fontSize: 16, color: AppColors.primaryDark),
+                      fontSize: 16,
+                      color: AppColors.primaryDark,
+                    ),
                   ),
                 ],
               ),
             ),
+
             const SizedBox(height: 20),
-            // Raccourcis (pour l'instant ce sont juste des cartes)
-            _card(Icons.event_note_outlined, 'Mes séances'),
+
+            // Mes séances
+            _card(
+              Icons.event_note_outlined,
+              'Mes séances',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) =>
+                    const ConsulterMesSeancesScreen(),
+                  ),
+                );
+              },
+            ),
+
             const SizedBox(height: 12),
-            _card(Icons.people_outline, 'Mes adhérents'),
+
+            // Mes adhérents
+            _card(
+              Icons.people_outline,
+              'Mes adhérents',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const MesAdherentsScreen(),
+                  ),
+                );
+              },
+            ),
+
+            const SizedBox(height: 12),
+
+            // Créer un programme d'entraînement
+// Gérer les programmes
+            _card(
+              Icons.fitness_center,
+              'Gérer les programmes',
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const GererProgrammesScreen(),
+                  ),
+                );
+              },
+            ),
           ],
         ),
       ),
     );
   }
 
-  // Petite carte blanche avec une icône et un titre
-  Widget _card(IconData icon, String title) {
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.border),
-      ),
-      child: Row(
-        children: [
-          Icon(icon, color: AppColors.accent),
-          const SizedBox(width: 12),
-          Text(title, style: const TextStyle(fontSize: 16)),
-        ],
+  // Carte cliquable
+  Widget _card(
+      IconData icon,
+      String title, {
+        VoidCallback? onTap,
+      }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: AppColors.accent),
+            const SizedBox(width: 12),
+            Text(
+              title,
+              style: const TextStyle(fontSize: 16),
+            ),
+          ],
+        ),
       ),
     );
   }
