@@ -98,13 +98,16 @@ class _CoachesScreenState extends State<CoachesScreen> {
               ),
               Expanded(
                 child: items.isEmpty
-                    ? const EmptyState(
+                    ? EmptyState(
                         icon: Icons.sports_gymnastics,
-                        message: 'Aucun coach ne correspond à votre recherche.')
+                        message: _store.coachs.isEmpty
+                            ? 'Aucun coach pour le moment.'
+                            : 'Aucun coach ne correspond à votre recherche.',
+                      )
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 8, 16, 96),
                         itemCount: items.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (_, i) {
                           final c = items[i];
                           return AdminItemCard(

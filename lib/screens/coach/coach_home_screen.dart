@@ -4,6 +4,7 @@ import '../../config/app_config.dart';
 import '../../models/user_profile.dart';
 import '../../services/auth_service.dart';
 import '../../theme/app_theme.dart';
+import 'coach_professional_profile_screen.dart';
 
 /// Dashboard du COACH (page d'accueil simple, à compléter ensuite).
 class CoachHomeScreen extends StatelessWidget {
@@ -36,7 +37,7 @@ class CoachHomeScreen extends StatelessWidget {
           ),
         ],
       ),
-      body: Padding(
+      body: SingleChildScrollView(
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,20 +53,26 @@ class CoachHomeScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(AppConfig.logoIcon,
-                      size: 32, color: AppColors.primaryDark),
+                  const Icon(
+                    AppConfig.logoIcon,
+                    size: 32,
+                    color: AppColors.primaryDark,
+                  ),
                   const SizedBox(height: 12),
                   Text(
                     'Bonjour Coach ${profile?.prenom ?? ''} !',
                     style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.primaryDark),
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.primaryDark,
+                    ),
                   ),
                   const Text(
                     'Bienvenue dans votre espace coach.',
                     style: TextStyle(
-                        fontSize: 16, color: AppColors.primaryDark),
+                      fontSize: 16,
+                      color: AppColors.primaryDark,
+                    ),
                   ),
                 ],
               ),
@@ -75,6 +82,16 @@ class CoachHomeScreen extends StatelessWidget {
             _card(Icons.event_note_outlined, 'Mes séances'),
             const SizedBox(height: 12),
             _card(Icons.people_outline, 'Mes adhérents'),
+            const SizedBox(height: 12),
+            _card(
+              Icons.badge_outlined,
+              'Mon profil professionnel',
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const CoachProfessionalProfileScreen(),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -82,20 +99,31 @@ class CoachHomeScreen extends StatelessWidget {
   }
 
   // Petite carte blanche avec une icône et un titre
-  Widget _card(IconData icon, String title) {
+  Widget _card(IconData icon, String title, {VoidCallback? onTap}) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      width: double.infinity,
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
-      child: Row(
-        children: [
-          Icon(icon, color: AppColors.accent),
-          const SizedBox(width: 12),
-          Text(title, style: const TextStyle(fontSize: 16)),
-        ],
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Icon(icon, color: AppColors.accent),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(title, style: const TextStyle(fontSize: 16)),
+              ),
+              if (onTap != null)
+                const Icon(Icons.chevron_right, color: AppColors.accent),
+            ],
+          ),
+        ),
       ),
     );
   }

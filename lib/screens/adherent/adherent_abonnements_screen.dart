@@ -13,11 +13,19 @@ import '../../theme/app_theme.dart';
 import '../../utils/formatters.dart';
 import 'paiement_screen.dart';
 
-class AdherentAbonnementsScreen extends StatelessWidget {
+class AdherentAbonnementsScreen extends StatefulWidget {
   const AdherentAbonnementsScreen({super.key});
 
+  @override
+  State<AdherentAbonnementsScreen> createState() =>
+      _AdherentAbonnementsScreenState();
+}
+
+class _AdherentAbonnementsScreenState
+    extends State<AdherentAbonnementsScreen> {
   // Même source de données que la page admin.
   AdminStore get _store => AdminStore.instance;
+  final Map<String, int> _nombreSeancesSelectionne = {};
 
   // Mêmes images par défaut que la page admin.
   static const _defaultCategoryImages = {
@@ -48,10 +56,11 @@ class AdherentAbonnementsScreen extends StatelessWidget {
   // n'ouvre PAS la page de paiement.
   // ---------------------------------------------------------------------------
   Future<void> _souscrire(
-      BuildContext context,
-      Abonnement abonnement,
-      TarifAbonnement tarif,
-      ) async {
+    BuildContext context,
+    Abonnement abonnement,
+    TarifAbonnement tarif, {
+    int? nombreSeances,
+  }) async {
     // On garde ces objets AVANT l'attente (await) pour les utiliser après.
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -77,7 +86,11 @@ class AdherentAbonnementsScreen extends StatelessWidget {
     // Pas d'abonnement en cours : on ouvre la page de paiement.
     navigator.push(
       MaterialPageRoute(
-        builder: (_) => PaiementScreen(abonnement: abonnement, tarif: tarif),
+        builder: (_) => PaiementScreen(
+          abonnement: abonnement,
+          tarif: tarif,
+          nombreSeances: nombreSeances ?? 1,
+        ),
       ),
     );
   }
@@ -244,6 +257,9 @@ class AdherentAbonnementsScreen extends StatelessWidget {
   // ---------------------------------------------------------------------------
   Widget _priceRow(BuildContext context, Abonnement abonnement, int duration) {
     final tariff = abonnement.tarifPour(duration);
+    if (duration == TarifAbonnement.dureeParSeance) {
+      return _sessionPriceRow(context, abonnement, tariff);
+    }
     final durationLabel =
         tariff?.dureeLabel ??
             TarifAbonnement(dureeMois: duration, prix: null).dureeLabel;
@@ -293,6 +309,116 @@ class AdherentAbonnementsScreen extends StatelessWidget {
                 color: AppColors.primaryDark,
                 fontWeight: FontWeight.w700,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _sessionPriceRow(
+    BuildContext context,
+    Abonnement abonnement,
+    TarifAbonnement? tarif,
+  ) {
+    final prixUnitaire = tarif?.prix;
+    final nombreSeances = _nombreSeancesSelectionne[abonnement.id];
+    final total = prixUnitaire == null || nombreSeances == null
+        ? null
+        : tarif!.prixTotalPourSeances(nombreSeances);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const Expanded(child: Text('Prix par séance')),
+              Text(
+                prixUnitaire == null
+                    ? 'À définir'
+                    : Formatters.price(prixUnitaire),
+                style: const TextStyle(
+                  color: AppColors.primaryDark,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const Expanded(child: Text('Nombre de séances')),
+              SizedBox(
+                width: 128,
+                child: DropdownButton<int>(
+                  isExpanded: true,
+                  value: nombreSeances,
+                  hint: const Text('Choisir'),
+                  items: [
+                    for (
+                      var count = TarifAbonnement.nombreSeancesMinimum;
+                      count <= TarifAbonnement.nombreSeancesMaximum;
+                      count++
+                    )
+                      DropdownMenuItem(value: count, child: Text('$count')),
+                  ],
+                  onChanged: prixUnitaire == null
+                      ? null
+                      : (value) {
+                          if (value == null) return;
+                          setState(
+                            () => _nombreSeancesSelectionne[abonnement.id] =
+                                value,
+                          );
+                        },
+                ),
+              ),
+            ],
+          ),
+          Container(
+            margin: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.primary.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    nombreSeances == null
+                        ? 'Total (choisissez vos séances)'
+                        : 'Total pour $nombreSeances '
+                            '${nombreSeances == 1 ? 'séance' : 'séances'}',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                ),
+                Text(
+                  total == null ? '—' : Formatters.price(total),
+                  style: const TextStyle(
+                    color: AppColors.primaryDark,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton(
+              onPressed: total == null || nombreSeances == null
+                  ? null
+                  : () => _souscrire(
+                      context,
+                      abonnement,
+                      tarif!,
+                      nombreSeances: nombreSeances,
+                    ),
+              child: const Text('Souscrire'),
             ),
           ),
         ],
@@ -491,7 +617,6 @@ class AdherentAbonnementsScreen extends StatelessWidget {
           all
               .where(
                 (item) =>
-            item.id != 'category-boxe' &&
                 (item.isCategory || defaultIds.contains(item.id)),
           )
               .toList()
@@ -508,7 +633,6 @@ class AdherentAbonnementsScreen extends StatelessWidget {
           final legacy = all
               .where(
                 (item) =>
-            item.id == 'category-boxe' ||
                 (!item.isCategory && !defaultIds.contains(item.id)),
           )
               .toList();

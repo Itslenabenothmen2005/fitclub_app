@@ -1,22 +1,17 @@
 import 'package:flutter/material.dart';
 
 import '../../config/app_config.dart';
-import '../../theme/app_theme.dart';
-import '../../widgets/admin/admin_app_bar.dart';
 import '../../services/auth_service.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/adherent/adherent_action.dart';
+import '../../widgets/admin/admin_app_bar.dart';
 import 'coaches_screen.dart';
 import 'dashboard_screen.dart';
 import 'members_screen.dart';
+import 'scanner_screen.dart';
 import 'sessions_screen.dart';
 import 'subscriptions_screen.dart';
 
-class _NavItem {
-  const _NavItem(this.label, this.icon);
-  final String label;
-  final IconData icon;
-}
-
-/// Cadre de l'espace Administrateur : barre verte + menu latéral + pages.
 class AdminShell extends StatefulWidget {
   const AdminShell({super.key});
 
@@ -28,20 +23,19 @@ class _AdminShellState extends State<AdminShell> {
   int _index = 0;
 
   static const _items = [
-    _NavItem('Tableau de bord', Icons.dashboard_outlined),
-    _NavItem('Adhérents', Icons.people_outline),
-    _NavItem('Coachs', Icons.sports_gymnastics),
-    _NavItem('Séances', Icons.event_note_outlined),
-    _NavItem('Abonnements', Icons.card_membership_outlined),
+    AdherentAction('Tableau de bord', Icons.dashboard_outlined),
+    AdherentAction('Adhérents', Icons.people_outline),
+    AdherentAction('Coachs', Icons.sports_gymnastics),
+    AdherentAction('Séances', Icons.event_available_outlined),
+    AdherentAction('Abonnements', Icons.card_membership_outlined),
+    AdherentAction('Scanner Présences', Icons.qr_code_scanner),
   ];
 
   void _select(int i) {
     setState(() => _index = i);
-    Navigator.of(context).pop(); // ferme le menu
+    Navigator.of(context).pop();
   }
-  // Déconnexion : on prévient Firebase, c'est tout.
-  // AuthGate écoute la connexion : dès qu'il n'y a plus personne
-  // de connecté, il affiche tout seul l'écran de connexion.
+
   void _logout() {
     AuthService().signOut();
   }
@@ -50,7 +44,11 @@ class _AdminShellState extends State<AdminShell> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(
-          20, MediaQuery.of(context).padding.top + 24, 20, 20),
+        20,
+        MediaQuery.of(context).padding.top + 24,
+        20,
+        20,
+      ),
       decoration: const BoxDecoration(
         color: AppColors.primary,
         borderRadius: BorderRadius.only(bottomRight: Radius.circular(32)),
@@ -61,16 +59,20 @@ class _AdminShellState extends State<AdminShell> {
           CircleAvatar(
             radius: 30,
             backgroundColor: Colors.white,
-            child: Icon(AppConfig.logoIcon,
-                size: 32, color: AppColors.primaryDark),
+            child: Icon(
+              AppConfig.logoIcon,
+              size: 32,
+              color: AppColors.primaryDark,
+            ),
           ),
           SizedBox(height: 12),
           Text(
             AppConfig.appName,
             style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.w800,
-                color: AppColors.primaryDark),
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: AppColors.primaryDark,
+            ),
           ),
           Text(
             'Espace Administrateur',
@@ -98,14 +100,18 @@ class _AdminShellState extends State<AdminShell> {
                       padding: const EdgeInsets.only(bottom: 4),
                       child: ListTile(
                         leading: Icon(_items[i].icon),
-                        title: Text(_items[i].label,
-                            style: const TextStyle(fontSize: 16)),
+                        title: Text(
+                          _items[i].label,
+                          style: const TextStyle(fontSize: 16),
+                        ),
                         selected: i == _index,
                         selectedColor: AppColors.primaryDark,
-                        selectedTileColor:
-                            AppColors.primary.withValues(alpha: 0.25),
+                        selectedTileColor: AppColors.primary.withValues(
+                          alpha: 0.25,
+                        ),
                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12)),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
                         onTap: () => _select(i),
                       ),
                     ),
@@ -119,10 +125,13 @@ class _AdminShellState extends State<AdminShell> {
                 padding: const EdgeInsets.all(12),
                 child: ListTile(
                   leading: const Icon(Icons.logout, color: AppColors.error),
-                  title: const Text('Se déconnecter',
-                      style: TextStyle(fontSize: 16, color: AppColors.error)),
+                  title: const Text(
+                    'Se déconnecter',
+                    style: TextStyle(fontSize: 16, color: AppColors.error),
+                  ),
                   shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12)),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                   onTap: _logout,
                 ),
               ),
@@ -132,12 +141,13 @@ class _AdminShellState extends State<AdminShell> {
       ),
       body: IndexedStack(
         index: _index,
-        children: const [
-          DashboardScreen(),
-          MembersScreen(),
-          CoachesScreen(),
-          SessionsScreen(),
-          SubscriptionsScreen(),
+        children: [
+          const DashboardScreen(),
+          const MembersScreen(),
+          const CoachesScreen(),
+          const SessionsScreen(),
+          const SubscriptionsScreen(),
+          ScannerScreen(isActive: _index == 5),
         ],
       ),
     );

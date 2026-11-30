@@ -19,10 +19,12 @@ class PaiementScreen extends StatefulWidget {
     super.key,
     required this.abonnement,
     required this.tarif,
+    this.nombreSeances = 1,
   });
 
   final Abonnement abonnement; // ex : natation
   final TarifAbonnement tarif; // ex : 3 mois - 180 DT
+  final int nombreSeances;
 
   @override
   State<PaiementScreen> createState() => _PaiementScreenState();
@@ -42,6 +44,21 @@ class _PaiementScreenState extends State<PaiementScreen> {
 
   // true pendant le traitement du paiement (affiche le petit cercle).
   bool _enCours = false;
+
+  double get _prixTotal {
+    final prixUnitaire = widget.tarif.prix;
+    if (prixUnitaire == null) {
+      throw StateError('Le prix de cette formule n’est pas défini.');
+    }
+    return widget.tarif.estParSeance
+        ? widget.tarif.prixTotalPourSeances(widget.nombreSeances)
+        : prixUnitaire;
+  }
+
+  String get _libelleFormule => widget.tarif.estParSeance
+      ? '${widget.nombreSeances} '
+            '${widget.nombreSeances == 1 ? 'séance' : 'séances'}'
+      : widget.tarif.dureeLabel;
 
   // Nom affiché : displayName si disponible, sinon le début de l'email.
   String get _nom {
@@ -115,6 +132,7 @@ class _PaiementScreenState extends State<PaiementScreen> {
         abonnement: widget.abonnement,
         tarif: widget.tarif,
         numeroCarte: _carte.text.replaceAll(' ', ''),
+        nombreSeances: widget.nombreSeances,
       );
 
       if (!mounted) return;
@@ -124,7 +142,7 @@ class _PaiementScreenState extends State<PaiementScreen> {
           content: Text(
             ficheTrouvee
                 ? 'Paiement réussi ✅ Abonnement ${widget.abonnement.type} '
-                '(${widget.tarif.dureeLabel}) activé.'
+                '($_libelleFormule) activé.'
                 : 'Paiement enregistré, mais aucune fiche adhérent n\'a été '
                 'trouvée pour ${_user.email}.',
           ),
@@ -152,7 +170,8 @@ class _PaiementScreenState extends State<PaiementScreen> {
   // ---------------------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
-    final prix = widget.tarif.prix ?? 0;
+    final prix = _prixTotal;
+    final prixUnitaire = widget.tarif.prix;
 
     return Scaffold(
       appBar: AppBar(title: const Text('Paiement')),
@@ -171,10 +190,17 @@ class _PaiementScreenState extends State<PaiementScreen> {
 
             // Récapitulatif de la commande
             Text(
-              '${widget.abonnement.type} · ${widget.tarif.dureeLabel}',
+              '${widget.abonnement.type} · $_libelleFormule',
               style: Theme.of(context).textTheme.titleLarge,
             ),
             const SizedBox(height: 4),
+            if (widget.tarif.estParSeance) ...[
+              Text(
+                'Prix par séance : ${Formatters.price(prixUnitaire!)}',
+                style: Theme.of(context).textTheme.bodyMedium,
+              ),
+              const SizedBox(height: 4),
+            ],
             Text(
               'Total : ${Formatters.price(prix)}',
               style: const TextStyle(

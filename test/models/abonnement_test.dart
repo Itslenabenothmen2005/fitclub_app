@@ -89,6 +89,19 @@ void main() {
       expect(sessionTariff?.dureeLabel, 'Par séance');
     });
 
+    test('calculates the total price for a selected number of sessions', () {
+      const tarif = TarifAbonnement(dureeMois: 0, prix: 12.5);
+
+      expect(tarif.prixTotalPourSeances(4), 50);
+    });
+
+    test('rejects session counts outside the allowed range', () {
+      const tarif = TarifAbonnement(dureeMois: 0, prix: 12.5);
+
+      expect(() => tarif.prixTotalPourSeances(0), throwsRangeError);
+      expect(() => tarif.prixTotalPourSeances(21), throwsRangeError);
+    });
+
     test('excludes the session tariff from monthly tariffs', () {
       final abonnement = Abonnement(
         id: 'category-pilates',

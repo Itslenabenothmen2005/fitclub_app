@@ -49,6 +49,8 @@ DateTime? _readDate(Map<String, dynamic> data, String field) {
 
 class TarifAbonnement {
   static const int dureeParSeance = 0;
+  static const int nombreSeancesMinimum = 1;
+  static const int nombreSeancesMaximum = 20;
 
   const TarifAbonnement({
     required this.dureeMois,
@@ -61,6 +63,30 @@ class TarifAbonnement {
   final String devise;
 
   bool get estParSeance => dureeMois == dureeParSeance;
+
+  double prixTotalPourSeances(int nombreSeances) {
+    if (!estParSeance) {
+      throw ArgumentError.value(
+        dureeMois,
+        'dureeMois',
+        'Le calcul par séances nécessite un tarif par séance.',
+      );
+    }
+    if (nombreSeances < nombreSeancesMinimum ||
+        nombreSeances > nombreSeancesMaximum) {
+      throw RangeError.range(
+        nombreSeances,
+        nombreSeancesMinimum,
+        nombreSeancesMaximum,
+        'nombreSeances',
+      );
+    }
+    final prixUnitaire = prix;
+    if (prixUnitaire == null) {
+      throw StateError('Le prix par séance n’est pas défini.');
+    }
+    return prixUnitaire * nombreSeances;
+  }
 
   String get dureeLabel => estParSeance
       ? 'Par séance'

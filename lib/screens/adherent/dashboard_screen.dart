@@ -119,6 +119,19 @@ class AdherentDashboardScreen extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                     color: AppColors.textPrimary),
               ),
+              if (action.description != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  action.description!,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    color: AppColors.textSecondary,
+                  ),
+                ),
+              ],
             ],
           ),
         ),

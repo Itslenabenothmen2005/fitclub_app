@@ -37,8 +37,11 @@ class SouscriptionService {
     if (tarif.estParSeance) return;
 
     final maintenant = DateTime.now();
-    final aujourdhui =
-    DateTime(maintenant.year, maintenant.month, maintenant.day);
+    final aujourdhui = DateTime(
+      maintenant.year,
+      maintenant.month,
+      maintenant.day,
+    );
 
     // Ses paiements pour cette catégorie (musculation, yoga...).
     // Elle lit les anciens paiements de cet adhérent pour cette catégorie.
@@ -58,8 +61,8 @@ class SouscriptionService {
         final mm = dateFin.month.toString().padLeft(2, '0');
         throw AbonnementDejaActif(
           'Vous avez déjà un abonnement « ${abonnement.type} » en cours, '
-              'valable jusqu\'au $jj/$mm/${dateFin.year}. Vous pourrez le '
-              'renouveler après cette date.',
+          'valable jusqu\'au $jj/$mm/${dateFin.year}. Vous pourrez le '
+          'renouveler après cette date.',
         );
       }
     }
@@ -75,7 +78,15 @@ class SouscriptionService {
     required Abonnement abonnement,
     required TarifAbonnement tarif,
     required String numeroCarte, // 16 chiffres, sans espaces
+    int nombreSeances = 1,
   }) async {
+    final prixTotal = tarif.estParSeance
+        ? tarif.prixTotalPourSeances(nombreSeances)
+        : tarif.prix;
+    if (prixTotal == null) {
+      throw StateError('Le prix de cette formule n’est pas défini.');
+    }
+
     // 1) VÉRIFICATION de sécurité (déjà faite au clic sur "Souscrire").
     await verifierAbonnementActif(
       user: user,
@@ -97,7 +108,9 @@ class SouscriptionService {
     // 3) Dates de la souscription.
     //    Pas de date de fin pour la formule "par séance".
     final debut = DateTime.now();
-    final fin = tarif.estParSeance ? null : _ajouterMois(debut, tarif.dureeMois);
+    final fin = tarif.estParSeance
+        ? null
+        : _ajouterMois(debut, tarif.dureeMois);
 
     // Deux écritures dans UNE seule opération (batch) :
     // les deux réussissent ensemble, ou aucune n'est faite.
@@ -111,8 +124,12 @@ class SouscriptionService {
       'abonnementId': abonnement.id,
       'abonnementType': abonnement.type,
       'dureeMois': tarif.dureeMois,
-      'dureeLabel': tarif.dureeLabel,
-      'prix': tarif.prix,
+      'dureeLabel': tarif.estParSeance
+          ? '$nombreSeances ${nombreSeances == 1 ? 'séance' : 'séances'}'
+          : tarif.dureeLabel,
+      'prix': prixTotal,
+      if (tarif.estParSeance) 'nombreSeances': nombreSeances,
+      if (tarif.estParSeance) 'prixParSeance': tarif.prix,
       'carteFin': numeroCarte.substring(12), // 4 derniers chiffres seulement
       'statut': 'payé',
       'dateDebut': Timestamp.fromDate(debut),

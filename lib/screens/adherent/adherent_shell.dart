@@ -9,7 +9,8 @@ import '../../widgets/adherent/bientot_disponible.dart'; // page provisoire
 import 'dashboard_screen.dart'; // page 0 : tableau de bord
 import 'reserver_seance_screen.dart'; // page 1 : réservation
 import 'adherent_abonnements_screen.dart'; // page 6 : abonnements
-
+import 'infos_coachs_screen.dart'; // informations des coachs
+import 'mon_qr_screen.dart';
 /// Cadre de l'espace ADHÉRENT : barre verte + menu latéral + pages.
 /// C'est le même principe que AdminShell : le cadre reste, et seule
 /// la page à l'intérieur change quand on choisit un élément du menu.
@@ -45,6 +46,11 @@ class _AdherentShellState extends State<AdherentShell> {
     AdherentAction('Notifications', Icons.notifications_none),
     AdherentAction('Chatbot', Icons.chat_bubble_outline),
     AdherentAction('Mon profil', Icons.person_outline),
+    AdherentAction(
+      'Mon QR Code',
+      Icons.qr_code_2,
+      description: "Badge d'accès à la salle",
+    ),
   ];
 
   // NOUVEAU : change de page ET mémorise la page quittée.
@@ -192,6 +198,9 @@ class _AdherentShellState extends State<AdherentShell> {
                           leading: Icon(_items[i].icon),
                           title: Text(_items[i].label,
                               style: const TextStyle(fontSize: 16)),
+                          subtitle: _items[i].description == null
+                              ? null
+                              : Text(_items[i].description!),
                           // La page actuelle est mise en vert dans le menu
                           selected: i == _index,
                           selectedColor: AppColors.primaryDark,
@@ -246,11 +255,12 @@ class _AdherentShellState extends State<AdherentShell> {
             const MesReservationsScreen(), // 2 : FAIT
             const BientotDisponible("Programme d'entraînement"), // 3
             const BientotDisponible("Historique d'activités"), // 4
-            const BientotDisponible('Infos des coachs'), // 5
+            const InfosCoachsScreen(), // 5 : Informations des coachs
             const AdherentAbonnementsScreen(), // 6 : FAIT
             const BientotDisponible('Notifications'), // 7
             const BientotDisponible('Chatbot'), // 8
             const BientotDisponible('Mon profil'), // 9
+            MonQrScreen(profile: widget.profile), // 10
           ],
         ),
       ),

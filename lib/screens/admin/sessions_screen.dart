@@ -174,7 +174,7 @@ class _SessionsScreenState extends State<SessionsScreen> {
                     : ListView.separated(
                         padding: const EdgeInsets.fromLTRB(16, 12, 16, 96),
                         itemCount: items.length,
-                        separatorBuilder: (_, __) => const SizedBox(height: 12),
+                        separatorBuilder: (_, _) => const SizedBox(height: 12),
                         itemBuilder: (_, i) => _card(items[i]),
                       ),
               ),

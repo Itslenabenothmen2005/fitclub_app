@@ -20,7 +20,7 @@ class GoogleButton extends StatelessWidget {
             width: 22,
             height: 22,
             // Si le logo n'est pas encore ajouté, l'app ne plante pas.
-            errorBuilder: (_, __, ___) => const Icon(Icons.g_mobiledata, size: 28),
+            errorBuilder: (_, _, _) => const Icon(Icons.g_mobiledata, size: 28),
           ),
           const SizedBox(width: 12),
           const Text('Continuer avec Google'),
